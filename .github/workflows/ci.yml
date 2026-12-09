@@ -1,0 +1,32 @@
+﻿name: LightShift CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  unit-and-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest numpy torch fastapi pillow
+
+      - name: Run unit tests (metrics, B2 alignment, B3 conformal coverage)
+        run: pytest -v tests/
+
+      - name: Syntax check FastAPI, UI, and MLflow logger
+        run: |
+          python -m py_compile app.py log_experiments.py
+          if [ -f ui/app.py ]; then python -m py_compile ui/app.py; fi
